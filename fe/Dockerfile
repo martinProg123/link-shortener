@@ -10,11 +10,11 @@ RUN npm run build
 FROM node:20-alpine
 WORKDIR /app
 RUN npm install -g serve
-COPY --from=build /app/build /app/build
+COPY --from=build /app/dist /app/dist
 
 # Default port
 ENV PORT=80
 EXPOSE 80
 
 # Serve static files on the port defined by PORT
-CMD ["serve", "-s", "build", "--listen", "$PORT"]
+CMD ["serve", "-s", "dist", "--listen", "$PORT"]

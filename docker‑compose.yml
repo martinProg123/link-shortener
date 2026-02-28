@@ -25,9 +25,12 @@ services:
     command: uvicorn app.main:app --reload --host 0.0.0.0 --port ${BACKEND_PORT}
 
   frontend:
-    build: ./fe
+    build:
+      context: ./fe
+      target: build
     volumes:
       - ./fe:/app
+      - /app/node_modules
     env_file: .env
     environment:
       PORT: ${FRONTEND_PORT}
@@ -35,7 +38,7 @@ services:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     depends_on:
       - backend
-    command: serve -s build --listen ${FRONTEND_PORT}
+    command: sh -c "npm install && npm run dev -- --host --port ${FRONTEND_PORT}"
 
 volumes:
   db-data:
