@@ -2,18 +2,24 @@ import { useState } from 'react'
 import './App.css'
 
 function App() {
-  const btnTxt = 'Shorten Url'
-  const [shortBtnTxt, setShortBtnTxt] = useState<string>(btnTxt)
+  const actionShorten = 'shorten'
+  const actionQR = 'qr'
+  const shortenUrl = `http://localhost:${import.meta.env.VITE_BACKEND_PORT}/shorten`
+  const genQRUrl = `http://localhost:${import.meta.env.VITE_BACKEND_PORT}/genQR`
+  const [usrAction, setUsrAction] = useState<string>(actionShorten)
   const [urlInput, setUrlInput] = useState<string>('')
+  const [reqResult, setReqResult] = useState<string>('')
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+
 
   const shorten = () => {
-    setShortBtnTxt(btnTxt)
-
+    setReqResult('')
+    setUsrAction(actionShorten)
   }
 
   const genQR = () => {
-    setShortBtnTxt('Generate QR')
-
+    setReqResult('')
+    setUsrAction(actionQR)
   }
 
   const enterURL = (ev: React.ChangeEvent<HTMLInputElement>) => {
@@ -21,20 +27,33 @@ function App() {
   }
 
   const req = async () => {
+    setIsLoading(true)
+    setReqResult('')
+    let reqUrl = usrAction === actionShorten ? shortenUrl : genQRUrl
     try {
-      const response = await fetch(urlInput);
+      const response = await fetch(reqUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url: urlInput }),
+      });
+
       if (!response.ok) {
         throw new Error(`Response status: ${response.status}`);
       }
 
       const result = await response.json();
       console.log(result);
+      setReqResult(usrAction === actionShorten ? result.shorturl : result.qr_base64)
     } catch (error) {
-      if(error instanceof Error){
+      if (error instanceof Error) {
         console.error(error.message);
-      }else{
+      } else {
         console.table(error);
       }
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -50,17 +69,20 @@ function App() {
         <section className='flex flex-col gap-y-4'>
           <div className='flex justify-center gap-x-4'>
             <button
-              className='border-2 border-blue-500 p-2 text-white rounded-sm bg-blue-700 hover:bg-blue-300 hover:text-black'
+              className={'border-2 border-blue-500 p-2 text-white rounded-sm bg-blue-700 hover:bg-blue-300 hover:text-black '
+                + (isLoading ? 'pointer-events-none ' : ' ')}
               onClick={shorten}
+              disabled={isLoading}
             >
               Shorten Url
             </button>
             <button
-              className='border-2 border-blue-500 p-2 text-white rounded-sm bg-blue-700 
-              hover:bg-blue-300 hover:text-black'
+              className={'border-2 border-blue-500 p-2 text-white rounded-sm bg-blue-700 hover:bg-blue-300 hover:text-black '
+                + (isLoading ? 'pointer-events-none ' : ' ')}
               onClick={genQR}
-
-            >Generate QR Code
+              disabled={isLoading}
+            >
+              Generate QR Code
             </button>
           </div>
           <div className='flex justify-center gap-2 '>
@@ -71,16 +93,28 @@ function App() {
 
             <button
               onClick={req}
-              className='border-2 border-blue-300 bg-cyan-500 p-2 text-white  rounded-sm bg-blue-700 hover:bg-blue-300 hover:text-black'
+              disabled={isLoading}
+              className={'border-2 border-blue-300 bg-cyan-500 p-2 text-white  rounded-sm bg-blue-700 hover:bg-blue-300 hover:text-black '
+                + (isLoading ? 'pointer-events-none ' : ' ')
+              }
             >
-              {shortBtnTxt}
+              {usrAction == actionShorten ? 'Shorten Url' : 'Generate QR'}
             </button>
           </div>
         </section>
 
-        <section className='flex flex-col'>
-          <h3>Result:</h3>
-        </section>
+        {
+          reqResult &&
+          <section className='flex flex-col'>
+            <h3>Result:</h3>
+            <div>
+              {usrAction == actionShorten
+                ? reqResult
+                : <img src={'data:image/png;base64,' + reqResult} alt="qr code" />
+              }
+            </div>
+          </section>
+        }
 
       </main>
 

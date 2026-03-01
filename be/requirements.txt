@@ -3,3 +3,5 @@ uvicorn[standard]==0.30.0
 psycopg2-binary==2.9.7
 sqlalchemy==2.0.32
 pydantic==2.9.1
+qrcode[pil]==8.2
+Pillow>=10.0.0
