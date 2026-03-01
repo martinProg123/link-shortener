@@ -6,12 +6,34 @@ def seed():
     Base.metadata.create_all(bind=engine)
 
     with SessionLocal() as db:
-        existing = set(db.scalars(select(ShortUrl.shorturl)).all())
-        rows = [
+        # cleanup duplicate
+        rows = (
+            db.query(ShortUrl)
+            .order_by(ShortUrl.url, ShortUrl.created_at, ShortUrl.id, ShortUrl.shorturl)
+            .all()
+        )
+
+        seen_urls = set()
+        existing = set()
+        to_delete = []
+
+        for row in rows:
+            if row.url in seen_urls:
+                to_delete.append(row)
+            else:
+                seen_urls.add(row.url)
+                existing.add(row.shorturl)
+
+        for row in to_delete:
+            db.delete(row)
+
+# seeding
+        # existing = set(db.scalars(select(ShortUrl.shorturl)).all())
+        seedsRow = [
             ("Nti3", "https://www.youtube.com/"),
             ("yu8h", "https://fastapi.tiangolo.com/"),
         ]
-        for shorturl, url in rows:
+        for shorturl, url in seedsRow:
             if shorturl not in existing:
                 db.add(ShortUrl(shorturl=shorturl, url=url))
         db.commit()

@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+@theme {
+    /* page background */
+    --color-background: #041127;
+    --color-background-soft: #071a35;
+  
+    /* surfaces */
+    --color-surface: #ffffff;
+    --color-surface-soft: #f7f7fb;
+  
+    /* primary action */
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+  
+    /* accent (orange) */
+    --color-accent: #ff7a1a;
+    --color-accent-soft: #ffe1c4;
+  
+    /* optional neutrals (if you want custom ones) */
+    --color-neutral-50: #f9fafb;
+    --color-neutral-100: #f3f4f6;
+    --color-neutral-200: #e5e7eb;
+    --color-neutral-300: #d1d5db;
+    --color-neutral-500: #6b7280;
+    --color-neutral-700: #374151;
+    --color-neutral-900: #0f172a;
+  }

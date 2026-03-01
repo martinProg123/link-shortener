@@ -49,6 +49,10 @@ class ShortenRequest(BaseModel):
 def create_short_url(payload: ShortenRequest, db: Session = Depends(get_db)):
     strUrl = str(payload.url)
 
+    existing = db.query(ShortUrl).filter(ShortUrl.url == strUrl).first()
+    if existing:
+        return {"shorturl": f"http://localhost:{backend_port}/{existing.shorturl}"}
+
     # retry in case of race condition
     max_retries = 5
     for attempt in range(max_retries):
@@ -56,8 +60,9 @@ def create_short_url(payload: ShortenRequest, db: Session = Depends(get_db)):
         base62String = hash_to_b62(strUrl + salt)
 
         try:
-            with db.begin():
-                db.add(ShortUrl(shorturl=base62String, url=strUrl))
+            # with db.begin():
+            db.add(ShortUrl(shorturl=base62String, url=strUrl))
+            db.commit()
             break  # success
         except IntegrityError:
             # Lost the race: another request inserted same code.
